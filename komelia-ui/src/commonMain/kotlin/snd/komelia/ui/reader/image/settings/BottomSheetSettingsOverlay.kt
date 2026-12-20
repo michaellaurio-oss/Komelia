@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -135,6 +136,7 @@ fun BottomSheetSettingsOverlay(
     continuousReaderState: ContinuousReaderState,
     panelsReaderState: PanelsReaderState?,
     onBackPress: () -> Unit,
+    onRestart: () -> Unit,
 ) {
 
     val windowWidth = LocalWindowWidth.current
@@ -178,6 +180,12 @@ fun BottomSheetSettingsOverlay(
                     modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
                 )
             }
+        }
+        IconButton(
+            onClick = onRestart,
+            modifier = Modifier.size(46.dp)
+        ) {
+            Icon(Icons.Default.Replay, "Restart from page 1")
         }
         FilledIconButton(
             onClick = { showSettingsDialog = true },

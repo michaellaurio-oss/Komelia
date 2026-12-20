@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -139,6 +140,7 @@ fun SettingsSideMenuOverlay(
 
     onBackPress: () -> Unit,
     onShowHelpMenu: () -> Unit,
+    onRestart: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Spacer(
@@ -167,6 +169,7 @@ fun SettingsSideMenuOverlay(
                     Text(stringResource(Res.string.reader_close_book))
                 }
                 Spacer(Modifier.weight(1f))
+                IconButton(onClick = onRestart) { Icon(Icons.Default.Replay, "Restart from page 1") }
                 IconButton(onClick = { onShowHelpMenu() }) { Icon(Icons.AutoMirrored.Default.Help, null) }
             }
             if (book != null) {

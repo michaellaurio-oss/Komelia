@@ -68,6 +68,13 @@ fun BoxScope.SettingsOverlay(
     val book = commonReaderState.booksState.collectAsState().value?.currentBook
     val readerType = commonReaderState.readerType.collectAsState().value
     val coroutineScope = rememberCoroutineScope()
+    val onRestart: () -> Unit = {
+        when (readerType) {
+            PAGED -> pagedReaderState.onPageChange(0)
+            PANELS -> panelsReaderState?.onPageChange(0)
+            CONTINUOUS -> coroutineScope.launch { continuousReaderState.scrollToBookPage(1) }
+        }
+    }
     val zoom = screenScaleState.zoom.collectAsState().value
     val availableUpsamplingModes = commonReaderState.availableUpsamplingModes
     val upsamplingMode = commonReaderState.upsamplingMode.collectAsState().value
@@ -115,6 +122,7 @@ fun BoxScope.SettingsOverlay(
             onFlashWithChange = commonReaderState::onFlashWithChange,
 
             onBackPress = onBackPress,
+            onRestart = onRestart,
         )
     } else {
         SettingsSideMenuOverlay(
@@ -155,6 +163,7 @@ fun BoxScope.SettingsOverlay(
 
             onBackPress = onBackPress,
             onShowHelpMenu = { ohShowHelpDialogChange(true) },
+            onRestart = onRestart,
         )
     }
     when (readerType) {

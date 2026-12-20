@@ -1,5 +1,7 @@
 package snd.komelia.ui.reader.image.paged
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -20,10 +22,13 @@ import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import snd.komelia.settings.model.PageDisplayLayout.DOUBLE_PAGES
 import snd.komelia.settings.model.PageDisplayLayout.DOUBLE_PAGES_NO_COVER
 import snd.komelia.settings.model.PageDisplayLayout.SINGLE_PAGE
@@ -73,7 +78,14 @@ fun BoxScope.PagedReaderContent(
         contentAreaSize = currentContainerSize,
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
-        modifier = Modifier.onKeyEvent { event ->
+        modifier = Modifier
+            .swipeToTurnPage(
+                screenScaleState = screenScaleState,
+                readingDirection = readingDirection,
+                onNextPage = pagedReaderState::nextPage,
+                onPreviousPage = pagedReaderState::previousPage,
+            )
+            .onKeyEvent { event ->
             pagedReaderOnKeyEvents(
                 event = event,
                 readingDirection = readingDirection,
@@ -270,4 +282,45 @@ private fun pagedReaderOnKeyEvents(
         else -> consumed = false
     }
     return consumed
+}
+
+
+/**
+ * Left/right swipe turns the page. Only active when the page fits the screen width
+ * (not zoomed in); when zoomed, dragging keeps panning the image as before.
+ * Listens on the Initial pass without consuming, so taps and pinch-zoom are unaffected.
+ */
+private fun Modifier.swipeToTurnPage(
+    screenScaleState: ScreenScaleState,
+    readingDirection: PagedReadingDirection,
+    onNextPage: () -> Unit,
+    onPreviousPage: () -> Unit,
+): Modifier = pointerInput(readingDirection) {
+    val minSwipeDistance = 60.dp.toPx()
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val start = down.position
+        var end = start
+        var multiTouch = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.changes.count { it.pressed } > 1) multiTouch = true
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            end = change.position
+            if (!change.pressed) break
+        }
+        if (multiTouch) return@awaitEachGesture
+
+        val dx = end.x - start.x
+        val dy = end.y - start.y
+        if (abs(dx) < minSwipeDistance || abs(dx) < abs(dy) * 1.5f) return@awaitEachGesture
+
+        val xLimits = screenScaleState.offsetXLimits.value
+        val canPanHorizontally = xLimits.endInclusive - xLimits.start > 1f
+        if (canPanHorizontally) return@awaitEachGesture
+
+        val swipedLeft = dx < 0
+        val forward = if (readingDirection == LEFT_TO_RIGHT) swipedLeft else !swipedLeft
+        if (forward) onNextPage() else onPreviousPage()
+    }
 }
