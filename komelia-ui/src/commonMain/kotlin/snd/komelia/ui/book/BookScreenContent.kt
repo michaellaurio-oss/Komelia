@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -125,11 +126,14 @@ fun BookScreenContent(
                 horizontalAlignment = Alignment.Start
             ) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(15.dp)) {
+                    // Tapping the cover opens the book, same as the Read button
+                    val canRead = !book.deleted && !library.unavailable && readIsSupported(book)
                     BookThumbnail(
                         book.id,
                         modifier = Modifier
                             .heightIn(min = 100.dp, max = 400.dp)
                             .widthIn(min = 300.dp, max = 500.dp)
+                            .then(if (canRead) Modifier.clickable { onBookReadPress(true) } else Modifier)
                             .animateContentSize()
                     )
                     BookMainInfo(
