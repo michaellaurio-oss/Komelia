@@ -21,10 +21,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.RemoveDone
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,6 +52,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_downloaded
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download_confirm
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_mark_read
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_mark_unread
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_restart_from_beginning
 import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
@@ -82,6 +89,8 @@ fun BookScreenContent(
     book: KomeliaBook?,
     bookMenuActions: BookMenuActions,
     onBookReadPress: (markReadProgress: Boolean) -> Unit,
+    onMarkReadToggle: () -> Unit,
+    onRestartFromBeginning: () -> Unit,
     onBookDownload: () -> Unit,
     onBookDownloadDelete: () -> Unit,
 
@@ -127,6 +136,8 @@ fun BookScreenContent(
                         book = book,
                         library = library,
                         onBookReadPress = onBookReadPress,
+                        onMarkReadToggle = onMarkReadToggle,
+                        onRestartFromBeginning = onRestartFromBeginning,
                         onSeriesParentSeriesPress = onParentSeriesPress,
                         onDownload = onBookDownload,
                         onDownloadDelete = onBookDownloadDelete
@@ -217,6 +228,8 @@ private fun FlowRowScope.BookMainInfo(
     book: KomeliaBook,
     library: KomgaLibrary,
     onBookReadPress: (markReadProgress: Boolean) -> Unit,
+    onMarkReadToggle: () -> Unit,
+    onRestartFromBeginning: () -> Unit,
     onSeriesParentSeriesPress: () -> Unit,
     onDownload: () -> Unit,
     onDownloadDelete: () -> Unit
@@ -235,9 +248,9 @@ private fun FlowRowScope.BookMainInfo(
             onSeriesButtonClick = onSeriesParentSeriesPress,
         )
 
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val offlineAvailable = LocalOfflineAvailable.current
 
@@ -247,6 +260,17 @@ private fun FlowRowScope.BookMainInfo(
                         onRead = { onBookReadPress(true) },
                         onIncognitoRead = { onBookReadPress(false) },
                     )
+                    val isRead = book.readProgress?.completed == true
+                    OutlinedButton(onClick = onMarkReadToggle) {
+                        Icon(if (isRead) Icons.Default.RemoveDone else Icons.Default.DoneAll, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(if (isRead) Res.string.book_mark_unread else Res.string.book_mark_read))
+                    }
+                    OutlinedButton(onClick = onRestartFromBeginning) {
+                        Icon(Icons.Default.Replay, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(Res.string.book_restart_from_beginning))
+                    }
                 }
                 if (offlineAvailable && (!book.downloaded || book.isLocalFileOutdated)) {
                     DownloadButton(book, onDownload)

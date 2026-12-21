@@ -270,8 +270,8 @@
 
     <string name="book_read_button">Read</string>
     <string name="book_read_button_incognito">Read incognito</string>
-    <string name="book_details">Details</string>
-    <string name="reader_restart_book">Restart from page 1</string>
+    <string name="reader_restart_book">Restart</string>
+    <string name="book_restart_from_beginning">Restart from beginning</string>
 
     <string name="book_edit">Edit</string>
     <plurals name="book_edit_bulk_dialog_title">

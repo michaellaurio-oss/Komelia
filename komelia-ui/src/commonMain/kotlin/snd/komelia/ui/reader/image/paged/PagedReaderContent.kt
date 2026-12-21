@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import snd.komelia.settings.model.LayoutScaleType
 import snd.komelia.settings.model.PageDisplayLayout.DOUBLE_PAGES
 import snd.komelia.settings.model.PageDisplayLayout.DOUBLE_PAGES_NO_COVER
 import snd.komelia.settings.model.PageDisplayLayout.SINGLE_PAGE
@@ -78,6 +79,13 @@ fun BoxScope.PagedReaderContent(
         contentAreaSize = currentContainerSize,
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
+        onDoubleTap = {
+            // Double tap toggles between fit whole page and fit to width
+            val current = pagedReaderState.scaleType.value
+            if (pagedReaderState.transitionPage.value == null && pages.isNotEmpty()) pagedReaderState.onScaleTypeChange(
+                if (current == LayoutScaleType.FIT_WIDTH) LayoutScaleType.SCREEN else LayoutScaleType.FIT_WIDTH
+            )
+        },
         modifier = Modifier
             .swipeToTurnPage(
                 screenScaleState = screenScaleState,

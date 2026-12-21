@@ -100,6 +100,8 @@ import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.reader.image.panels.PanelsReaderState
 import snd.komelia.ui.strings.AppStrings
 import kotlin.math.roundToInt
+import androidx.compose.material3.FilledTonalButton
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_restart_book
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -181,12 +183,12 @@ fun BottomSheetSettingsOverlay(
                 )
             }
         }
-        IconButton(
-            onClick = onRestart,
-            modifier = Modifier.size(46.dp)
-        ) {
-            Icon(Icons.Default.Replay, "Restart from page 1")
+        FilledTonalButton(onClick = onRestart) {
+            Icon(Icons.Default.Replay, null)
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(Res.string.reader_restart_book))
         }
+        Spacer(Modifier.width(8.dp))
         FilledIconButton(
             onClick = { showSettingsDialog = true },
             modifier = Modifier.size(46.dp)

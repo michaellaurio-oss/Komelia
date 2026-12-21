@@ -90,6 +90,28 @@ class BookScreen(
                         )
                     )
                 },
+                onMarkReadToggle = {
+                    book?.let {
+                        if (it.readProgress?.completed == true) vm.bookMenuActions.markAsUnread(it)
+                        else vm.bookMenuActions.markAsRead(it)
+                    }
+                },
+                onRestartFromBeginning = {
+                    vm.restartFromBeginning {
+                        navigator.parent?.push(
+                            if (book != null) readerScreen(
+                                book = book,
+                                bookSiblingsContext = bookSiblingsContext,
+                                markReadProgress = true
+                            )
+                            else ImageReaderScreen(
+                                bookId = bookId,
+                                bookSiblingsContext = bookSiblingsContext,
+                                markReadProgress = true
+                            )
+                        )
+                    }
+                },
                 onBookDownload = vm::onBookDownload,
                 onBookDownloadDelete = vm::onBookDownloadDelete,
 

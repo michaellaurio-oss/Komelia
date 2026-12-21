@@ -99,6 +99,8 @@ import snd.komelia.ui.settings.imagereader.onnxruntime.isOnnxRuntimeInstalled
 import snd.komelia.ui.strings.AppStrings
 import snd.komelia.ui.strings.stringLabels
 import kotlin.math.roundToInt
+import androidx.compose.material3.FilledTonalButton
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_restart_book
 
 @Composable
 fun SettingsSideMenuOverlay(
@@ -169,7 +171,11 @@ fun SettingsSideMenuOverlay(
                     Text(stringResource(Res.string.reader_close_book))
                 }
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onRestart) { Icon(Icons.Default.Replay, "Restart from page 1") }
+                FilledTonalButton(onClick = onRestart) {
+                    Icon(Icons.Default.Replay, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(Res.string.reader_restart_book))
+                }
                 IconButton(onClick = { onShowHelpMenu() }) { Icon(Icons.AutoMirrored.Default.Help, null) }
             }
             if (book != null) {

@@ -15,6 +15,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -208,9 +210,12 @@ fun ReaderControlsOverlay(
     onSettingsMenuToggle: () -> Unit,
     contentAreaSize: IntSize,
     modifier: Modifier,
+    onDoubleTap: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val currentOnDoubleTap by rememberUpdatedState(onDoubleTap)
+    val doubleTapEnabled = onDoubleTap != null
     val leftAction = {
         if (isSettingsMenuOpen) onSettingsMenuToggle()
         else if (readingDirection == LayoutDirection.Ltr) coroutineScope.launch { onPrevPageClick() }
@@ -231,9 +236,12 @@ fun ReaderControlsOverlay(
                 contentAreaSize,
                 readingDirection,
                 onSettingsMenuToggle,
-                isSettingsMenuOpen
+                isSettingsMenuOpen,
+                doubleTapEnabled
             ) {
-                detectTapGestures { offset ->
+                detectTapGestures(
+                    onDoubleTap = if (doubleTapEnabled) { _: Offset -> currentOnDoubleTap?.invoke() } else null
+                ) { offset ->
                     val actionWidth = contentAreaSize.width.toFloat() / 3
                     when (offset.x) {
                         in 0f..<actionWidth -> leftAction()

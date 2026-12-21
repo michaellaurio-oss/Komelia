@@ -28,8 +28,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -53,11 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_details
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_mark_read
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_mark_unread
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_pages
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_read_button
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable
 import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
@@ -91,25 +85,11 @@ fun BookImageCard(
     val libraryIsDeleted = remember {
         libraries.value.firstOrNull { it.id == book.libraryId }?.unavailable ?: false
     }
-    // Tapping a cover opens a quick menu (Read / Mark read / Details) instead of the book page
-    var showTapMenu by remember { mutableStateOf(false) }
-    val quickMenuAvailable = onBookReadClick != null && bookMenuActions != null &&
-            !book.deleted && readIsSupported(book) && !libraryIsDeleted
     ItemCard(
         modifier = modifier,
-        onClick = if (quickMenuAvailable) ({ showTapMenu = true }) else onBookClick,
+        onClick = onBookClick,
         onLongClick = onSelect,
         image = {
-            if (quickMenuAvailable) {
-                BookTapMenu(
-                    book = book,
-                    expanded = showTapMenu,
-                    onDismiss = { showTapMenu = false },
-                    onRead = { onBookReadClick?.invoke(true) },
-                    bookMenuActions = bookMenuActions,
-                    onDetails = onBookClick,
-                )
-            }
             BookHoverOverlay(
                 book = book,
                 libraryIsDeleted = libraryIsDeleted,
@@ -525,37 +505,3 @@ private fun BookMenuActionsDropdown(
     }
 }
 
-
-
-@Composable
-private fun BookTapMenu(
-    book: KomeliaBook,
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    onRead: () -> Unit,
-    bookMenuActions: BookMenuActions?,
-    onDetails: (() -> Unit)?,
-) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = { Text(stringResource(Res.string.book_read_button)) },
-            onClick = { onDismiss(); onRead() }
-        )
-        if (bookMenuActions != null) {
-            val isRead = book.readProgress?.completed ?: false
-            DropdownMenuItem(
-                text = { Text(stringResource(if (isRead) Res.string.book_mark_unread else Res.string.book_mark_read)) },
-                onClick = {
-                    onDismiss()
-                    if (isRead) bookMenuActions.markAsUnread(book) else bookMenuActions.markAsRead(book)
-                }
-            )
-        }
-        if (onDetails != null) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.book_details)) },
-                onClick = { onDismiss(); onDetails() }
-            )
-        }
-    }
-}

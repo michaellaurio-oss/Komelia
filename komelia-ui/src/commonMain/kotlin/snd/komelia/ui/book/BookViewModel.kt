@@ -87,6 +87,17 @@ class BookViewModel(
         }.launchIn(screenModelScope)
     }
 
+    /** Clears read progress, then calls [onReady] so the reader opens at page 1. */
+    fun restartFromBeginning(onReady: () -> Unit) {
+        val currentBook = book.value ?: return
+        screenModelScope.launch {
+            if (currentBook.readProgress != null) {
+                runCatching { bookApi.deleteReadProgress(currentBook.id) }
+            }
+            onReady()
+        }
+    }
+
     fun reload() {
         screenModelScope.launch {
             loadBook()
