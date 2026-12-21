@@ -112,6 +112,9 @@ class BookScreen(
                         )
                     }
                 },
+                onDeleteFromServer = {
+                    vm.deleteFromServer { onBackPress(navigator, book?.seriesId) }
+                },
                 onBookDownload = vm::onBookDownload,
                 onBookDownloadDelete = vm::onBookDownloadDelete,
 

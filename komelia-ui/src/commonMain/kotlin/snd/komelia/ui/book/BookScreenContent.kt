@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.RemoveDone
@@ -56,6 +57,10 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download_c
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_mark_read
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_mark_unread
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_restart_from_beginning
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_from_server
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_from_server_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_from_server_body
+import androidx.compose.material3.ButtonDefaults
 import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
@@ -92,6 +97,7 @@ fun BookScreenContent(
     onBookReadPress: (markReadProgress: Boolean) -> Unit,
     onMarkReadToggle: () -> Unit,
     onRestartFromBeginning: () -> Unit,
+    onDeleteFromServer: () -> Unit,
     onBookDownload: () -> Unit,
     onBookDownloadDelete: () -> Unit,
 
@@ -142,6 +148,7 @@ fun BookScreenContent(
                         onBookReadPress = onBookReadPress,
                         onMarkReadToggle = onMarkReadToggle,
                         onRestartFromBeginning = onRestartFromBeginning,
+                        onDeleteFromServer = onDeleteFromServer,
                         onSeriesParentSeriesPress = onParentSeriesPress,
                         onDownload = onBookDownload,
                         onDownloadDelete = onBookDownloadDelete
@@ -234,6 +241,7 @@ private fun FlowRowScope.BookMainInfo(
     onBookReadPress: (markReadProgress: Boolean) -> Unit,
     onMarkReadToggle: () -> Unit,
     onRestartFromBeginning: () -> Unit,
+    onDeleteFromServer: () -> Unit,
     onSeriesParentSeriesPress: () -> Unit,
     onDownload: () -> Unit,
     onDownloadDelete: () -> Unit
@@ -274,6 +282,33 @@ private fun FlowRowScope.BookMainInfo(
                         Icon(Icons.Default.Replay, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(Res.string.book_restart_from_beginning))
+                    }
+                }
+                val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: false
+                val isOffline = LocalOfflineMode.current.collectAsState().value
+                if (isAdmin && !isOffline) {
+                    var showDeleteConfirm by remember { mutableStateOf(false) }
+                    OutlinedButton(
+                        onClick = { showDeleteConfirm = true },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error)
+                    ) {
+                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(Res.string.book_delete_from_server))
+                    }
+                    if (showDeleteConfirm) {
+                        ConfirmationDialog(
+                            title = stringResource(Res.string.book_delete_from_server_title),
+                            body = stringResource(Res.string.book_delete_from_server_body, book.metadata.title),
+                            buttonConfirm = stringResource(Res.string.book_delete_from_server),
+                            buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
+                            onDialogConfirm = {
+                                showDeleteConfirm = false
+                                onDeleteFromServer()
+                            },
+                            onDialogDismiss = { showDeleteConfirm = false },
+                        )
                     }
                 }
                 if (offlineAvailable && (!book.downloaded || book.isLocalFileOutdated)) {

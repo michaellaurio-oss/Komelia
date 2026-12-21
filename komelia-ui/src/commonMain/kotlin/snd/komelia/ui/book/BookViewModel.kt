@@ -98,6 +98,15 @@ class BookViewModel(
         }
     }
 
+    /** Deletes the book on the Komga server (removes its file from disk), then calls [onDeleted]. */
+    fun deleteFromServer(onDeleted: () -> Unit) {
+        val currentBook = book.value ?: return
+        screenModelScope.launch {
+            notifications.runCatchingToNotifications { bookApi.deleteBook(currentBook.id) }
+                .onSuccess { onDeleted() }
+        }
+    }
+
     fun reload() {
         screenModelScope.launch {
             loadBook()
