@@ -105,13 +105,14 @@ class PagedReaderState(
             .drop(1)
             .conflate()
             .onEach {
-                val currentPage = currentSpread.value.pages.first().metadata
-                loadPage(spreadIndexOf(currentPage))
+                reloadCurrentSpread()
             }.launchIn(stateScope)
 
         screenScaleState.transformation.drop(1).conflate()
             .onEach {
                 val spread = currentSpread.value
+                // spread is empty while the next or previous book is loading
+                if (spread.pages.isEmpty()) return@onEach
                 updateSpreadImageState(
                     spread = spread,
                     screenScaleState = screenScaleState,
@@ -291,6 +292,12 @@ class PagedReaderState(
         if (currentSpreadIndex.value == lastPageIndex) return
         pageChangeFlow.tryEmit(Unit)
         loadPage(lastPageIndex)
+    }
+
+    private fun reloadCurrentSpread() {
+        // spread is empty while the next or previous book is loading; the new book triggers its own load
+        val currentPage = currentSpread.value.pages.firstOrNull()?.metadata ?: return
+        loadPage(spreadIndexOf(currentPage))
     }
 
     private fun loadPage(spreadIndex: Int) {
@@ -487,8 +494,7 @@ class PagedReaderState(
         val pages = readerState.booksState.value?.currentBookPages ?: return
         pageSpreads.value = buildSpreadMap(pages, layout)
 
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        reloadCurrentSpread()
     }
 
     fun onLayoutCycle() {
@@ -505,14 +511,12 @@ class PagedReaderState(
         val pages = readerState.booksState.value?.currentBookPages ?: return
         pageSpreads.value = buildSpreadMap(pages, currentLayout)
 
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        reloadCurrentSpread()
     }
 
     fun onScaleTypeChange(scale: LayoutScaleType) {
         this.scaleType.value = scale
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        reloadCurrentSpread()
         stateScope.launch { settingsRepository.putPagedReaderScaleType(scale) }
     }
 
